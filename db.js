@@ -1,6 +1,6 @@
-var defAv = 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 100 100"><text y="65" x="22" font-size="55">🧑‍🎤</text></svg>';
+var defAv = '';
 
-var pool = [
+var pool = new Array(
   { id: 0, n: '[ของ] หูแมว', ico: '🐱', r: 'Common', w: 25, rk: 1, t: 'cos', x: 36, y: -5, s: 65 },
   { id: 1, n: '[ของ] หน้ากากจิ้งจอก', ico: '🦊', r: 'Common', w: 20, rk: 1, t: 'cos', x: 36, y: 25, s: 70 },
   { id: 2, n: '[ของ] แว่นไซเบอร์', ico: '🕶️', r: 'Rare', w: 15, rk: 2, t: 'cos', x: 36, y: 22, s: 65 },
@@ -12,7 +12,7 @@ var pool = [
   { id: 8, n: '[ฉายา] นักสุ่ม', ico: '✨', r: 'Rare', w: 10, rk: 2, t: 'tit' },
   { id: 9, n: '[ฉายา] ราชันย์เทรด', ico: '⚡', r: 'Legend', w: 0.5, rk: 4, t: 'tit' },
   { id: 10, n: '[ฉายา] พระเจ้าไลฟ์', ico: '🩸', r: 'Mythic', w: 0.1, rk: 5, t: 'tit' }
-];
+);
 
 var accounts = JSON.parse(localStorage.getItem('por_accounts') || '{}');
 var curUser = localStorage.getItem('por_cur_user') || '';
@@ -22,10 +22,10 @@ function loadUser(u) {
   curUser = u;
   localStorage.setItem('por_cur_user', u);
   db = accounts[u];
-  if (!Array.isArray(db.invA)) db.invA =;
-  if (!Array.isArray(db.invB)) db.invB =;
+  if (!Array.isArray(db.invA)) db.invA = new Array(0, 7);
+  if (!Array.isArray(db.invB)) db.invB = new Array(2, 5, 6);
   if (!db.wornC) db.wornC = {};
-  if (!Array.isArray(db.hist)) db.hist = [];
+  if (!Array.isArray(db.hist)) db.hist = new Array();
   save();
 }
 
@@ -38,19 +38,20 @@ function save() {
 function doRegister() {
   var u = document.getElementById('authUser').value.trim();
   var p = document.getElementById('authPass').value.trim();
-  if (!u || !p) return alert('กรุณากรอกชื่อบัญชีและรหัสผ่าน');
-  if (accounts[u]) return alert('บัญชีนี้มีในระบบแล้วครับ');
+  if (!u || !p) return alert('กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน');
+  if (u.indexOf('@') === -1) return alert('กรุณากรอกรูปแบบอีเมลให้ถูกต้อง (เช่น name@gmail.com)');
+  if (accounts[u]) return alert('อีเมลนี้ถูกใช้สมัครสมาชิกไปแล้วครับ');
 
   accounts[u] = {
     pass: p,
     name: u.split('@')[0],
     av: '',
     coin: 0,
-    invA:,
-    invB:,
+    invA: new Array(0, 7),
+    invB: new Array(2, 5, 6),
     wornC: {},
     wornT: null,
-    hist: [],
+    hist: new Array(),
     fol: 0,
     trades: 0
   };
@@ -58,14 +59,14 @@ function doRegister() {
   loadUser(u);
   document.getElementById('authModal').style.display = 'none';
   renderAll();
-  sysChat('🎉 สมัครสมาชิกสำเร็จ! เริ่มต้นด้วยเงิน 0 บาท เปิดไลฟ์สดเพื่อหาเงินได้เลย!');
+  sysChat('🎉 สมัครสมาชิกด้วยอีเมลสำเร็จ! เริ่มต้นด้วยเงิน 0 บาท เปิดไลฟ์สดเพื่อหาเงินได้เลย!');
 }
 
 function doLogin() {
   var u = document.getElementById('authUser').value.trim();
   var p = document.getElementById('authPass').value.trim();
   if (!accounts[u] || accounts[u].pass !== p) {
-    return alert('ชื่อบัญชีหรือรหัสผ่านไม่ถูกต้อง');
+    return alert('อีเมลหรือรหัสผ่านไม่ถูกต้อง (หากยังไม่มีบัญชีให้กดปุ่มสมัครบัญชี)');
   }
   loadUser(u);
   document.getElementById('authModal').style.display = 'none';
@@ -79,7 +80,7 @@ function doLogout() {
 }
 
 function resetAll() {
-  if (confirm('ล้างข้อมูลทั้งหมด?')) {
+  if (confirm('ต้องการล้างข้อมูลทั้งหมดใช่หรือไม่?')) {
     localStorage.clear();
     location.reload();
   }
